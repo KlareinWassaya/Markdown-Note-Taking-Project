@@ -1,9 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, constr
-
-MarkdownStr = constr(min_length=1)
+from pydantic import BaseModel
 
 
 class NoteCreate(BaseModel):

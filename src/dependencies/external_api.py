@@ -44,11 +44,3 @@ class GroqClient:
         response = requests.post(API_URL, headers=headers, json=payload)
         response.raise_for_status()
         return response.json()
-
-
-class DropBoxClient:
-    pass
-
-
-class MarkdownRenderClient:
-    pass
