@@ -20,3 +20,10 @@ class GrammarIssueRepository:
             .filter(GrammarIssue.version_id == version_id)
             .all()
         )
+
+    def get_by_hashed_content(self, hashed_content: str):
+        return (
+            self.db.query(GrammarIssue)
+            .filter(GrammarIssue.hashed_content == hashed_content)
+            .all()
+        )

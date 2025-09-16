@@ -11,9 +11,9 @@ class FolderService:
         self.folder_repo = folder_repo
         self.note_service = note_service
 
-    def get_folders(self, owner_id: int):
+    def get_folders(self, owner_id: int, limit: int, offset: int):
         """Return all folders owned by a specific user"""
-        folders = self.folder_repo.get_folders(owner_id)
+        folders = self.folder_repo.get_folders(owner_id, limit=limit, offset=offset)
         if not folders:
             raise ServiceCustomException("No folders found")
         return folders
@@ -55,6 +55,10 @@ class FolderService:
         self.folder_repo.delete_folder(folder_id)
         return {"message": f"Folder deleted successfully. {notes} notes deleted"}
 
-    def view_notes_from_folder(self, folder_id: int, owner_id: int):
+    def view_notes_from_folder(
+        self, folder_id: int, owner_id: int, limit: int, offset: int
+    ):
         """Return all notes from a folder"""
-        return self.note_service.get_folder_notes(folder_id, owner_id)
+        return self.note_service.get_folder_notes(
+            folder_id, owner_id, limit=limit, offset=offset
+        )

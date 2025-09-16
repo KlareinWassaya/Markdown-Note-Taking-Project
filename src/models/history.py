@@ -1,13 +1,11 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import (
-    Boolean,
-    CheckConstraint,
     Column,
     DateTime,
     ForeignKey,
     Integer,
-    String,
+    Text,
 )
 from sqlalchemy.orm import relationship
 
@@ -18,7 +16,7 @@ class History(Base):
     __tablename__ = "history"
 
     id = Column(Integer, primary_key=True, index=True)
-    content = Column(String, nullable=False)
+    content = Column(Text, nullable=False)
     created_at = Column(
         DateTime, nullable=False, index=True, default=datetime.now(timezone.utc)
     )

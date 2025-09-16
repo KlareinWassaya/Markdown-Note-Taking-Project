@@ -8,22 +8,32 @@ class NoteRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def get_my_all(self, owner_id: int):
+    def get_my_all(self, owner_id: int, limit: int, offset: int):
         return (
             self.db.query(Note)
             .filter(Note.owner_id == owner_id, Note.is_deleted == False)
+            .limit(limit)
+            .offset(offset)
             .all()
         )
 
-    def get_my_deleted(self, owner_id: int):
+    def get_my_deleted(self, owner_id: int, offset: int, limit: int):
         return (
             self.db.query(Note)
             .filter(Note.owner_id == owner_id, Note.is_deleted == True)
+            .limit(limit)
+            .offset(offset)
             .all()
         )
 
-    def get_all_notes(self):
-        return self.db.query(Note).filter(Note.is_deleted == False).all()
+    def get_all_notes(self, limit: int, offset: int):
+        return (
+            self.db.query(Note)
+            .filter(Note.is_deleted == False)
+            .limit(limit)
+            .offset(offset)
+            .all()
+        )
 
     def get_by_id(self, note_id: int, owner_id: int):
         return (
@@ -46,17 +56,30 @@ class NoteRepository:
             .first()
         )
 
-    def get_notes_from_folder(self, folder_id: int, owner_id: int):
+    def get_notes_from_folder(
+        self, folder_id: int, owner_id: int, limit: int, offset: int
+    ):
+        return (
+            self.db.query(Note)
+            .offset(offset)
+            .limit(limit)
+            .filter(Note.folder_id == folder_id, Note.owner_id == owner_id)
+            .all()
+        )
+
+    def get_all_folder_notes(self, folder_id: int, owner_id: int):
         return (
             self.db.query(Note)
             .filter(Note.folder_id == folder_id, Note.owner_id == owner_id)
             .all()
         )
 
-    def get_tag_notes(self, tag_id: int, owner_id: int):
+    def get_tag_notes(self, tag_id: int, owner_id: int, limit: int, offset: int):
         return (
             self.db.query(Note)
             .join(NoteTag, Note.id == NoteTag.note_id)
+            .limit(limit)
+            .offset(offset)
             .filter(
                 Note.owner_id == owner_id,
                 NoteTag.tag_id == tag_id,

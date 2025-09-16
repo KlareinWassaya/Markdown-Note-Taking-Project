@@ -13,8 +13,8 @@ class UserRepository:
         self.db.refresh(user)
         return user
 
-    def get_all_users(self):
-        return self.db.query(User).all()
+    def get_all_users(self, offset: int, limit: int):
+        return self.db.query(User).offset(offset).limit(limit).all()
 
     def get_by_username(self, username: str):
         return self.db.query(User).filter(User.username == username).first()

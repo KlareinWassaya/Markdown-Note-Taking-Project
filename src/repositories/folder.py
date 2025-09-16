@@ -7,8 +7,14 @@ class FolderRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def get_folders(self, owner_id: int):
-        return self.db.query(Folder).filter(Folder.user_id == owner_id).all()
+    def get_folders(self, owner_id: int, offset: int, limit: int):
+        return (
+            self.db.query(Folder)
+            .filter(Folder.user_id == owner_id)
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
 
     def get_folder(self, folder_id: int, owner_id: int):
         return (

@@ -1,7 +1,6 @@
 """Note service for executing CRUD operations"""
 
 from src.common.exceptions.service_custom_exception import ServiceCustomException
-from src.enums.user import UserRole
 from src.repositories.history import HistoryRepository
 from src.repositories.note import NoteRepository
 
@@ -11,23 +10,19 @@ class NoteService:
         self.note_repo = note_repo
         self.version_repo = version_repo
 
-    def get_all(self, owner_id: int):
+    def get_all(self, owner_id: int, offset: int, limit: int):
         """Retrieve all notes owned by a specific user"""
-        notes = self.note_repo.get_my_all(owner_id)
+        notes = self.note_repo.get_my_all(owner_id=owner_id, limit=limit, offset=offset)
         return notes
 
-    def get_deleted_notes(self, owner_id: int):
+    def get_deleted_notes(self, owner_id: int, offset: int, limit: int):
         """Retrieve all soft-deleted notes of a specific user"""
-        notes = self.note_repo.get_my_deleted(owner_id)
+        notes = self.note_repo.get_my_deleted(owner_id, limit=limit, offset=offset)
         return notes
 
-    def get_all_notes(self, role: str):
+    def get_all_notes(self, limit: int, offset: int):
         """Admin only operation. Retrieve all notes stored in the database"""
-        if role != UserRole.ADMIN.value:
-            raise ServiceCustomException(
-                "permission denied. Permission only allowed for admins"
-            )
-        return self.note_repo.get_all_notes()
+        return self.note_repo.get_all_notes(limit=limit, offset=offset)
 
     def get_note_by_id(self, note_id: int, owner_id: int):
         """Retrieve a note by its id"""
@@ -36,14 +31,16 @@ class NoteService:
             raise ServiceCustomException("Note not found")
         return note
 
-    def get_note_versions(self, note_id: int, owner_id: int):
+    def get_note_versions(self, note_id: int, owner_id: int, limit: int, offset: int):
         """Retrieve all revisions of a specific note"""
         note = self.get_note_by_id(note_id, owner_id)
-        return self.version_repo.get_all_versions(note_id)
+        return self.version_repo.get_all_versions(note_id, limit=limit, offset=offset)
 
-    def get_tag_notes(self, tag_id: int, owner_id: int):
+    def get_tag_notes(self, tag_id: int, owner_id: int, limit: int, offset: int):
         """Retrieve all notes assigned with a specific tag"""
-        return self.note_repo.get_tag_notes(tag_id, owner_id)
+        return self.note_repo.get_tag_notes(
+            tag_id, owner_id, limit=limit, offset=offset
+        )
 
     def create_note(self, note_data: dict, owner_id: int):
         """
@@ -63,13 +60,15 @@ class NoteService:
         note = self.get_note_by_id(note_id, owner_id)
         return self.note_repo.delete_note(note)
 
-    def get_folder_notes(self, folder_id: int, owner_id: int):
+    def get_folder_notes(self, folder_id: int, owner_id: int, offset: int, limit: int):
         """Return all notes stored in a specific folder"""
-        return self.note_repo.get_notes_from_folder(folder_id, owner_id)
+        return self.note_repo.get_notes_from_folder(
+            folder_id, owner_id, limit=limit, offset=offset
+        )
 
-    def delete_notes_from_folder(self, folder_id: int, owner_id: int):
+    def delete_notes_from_folder(self, folder_id: int, owner_id: int, limit: int):
         """Delete all notes from a specific folder"""
-        notes = self.get_folder_notes(folder_id, owner_id)
+        notes = self.note_repo.get_all_folder_notes(folder_id, owner_id)
         for note in notes:
             self.remove_note_from_folder(note.id, folder_id, owner_id)
             self.delete_note(note.id, owner_id)

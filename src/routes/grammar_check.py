@@ -18,7 +18,7 @@ def check_grammar(
     note_id: int,
     grammar_service: GrammarCheckService = Depends(get_grammar_service),
     note_service: NoteService = Depends(get_note_service),
-    current_user=Depends(get_current_user),
+    current_user=Depends(get_current_user()),
 ):
     note = note_service.get_note_by_id(note_id, current_user.id)
     issues = grammar_service.check_note_grammar(note)
@@ -31,7 +31,7 @@ def get_note_issues(
     version_id: int,
     grammar_service: GrammarCheckService = Depends(get_grammar_service),
     note_service: NoteService = Depends(get_note_service),
-    current_user=Depends(get_current_user),
+    current_user=Depends(get_current_user()),
 ):
     note = note_service.get_note_by_id(note_id=note_id, owner_id=current_user.id)
-    return grammar_service.get_note_issues(version_id=version_id)
+    return grammar_service.get_note_issues(version_id=version_id, note_id=note_id)

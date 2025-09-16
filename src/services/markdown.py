@@ -19,12 +19,9 @@ class MarkdownService:
         plain_text = md(html)
         return plain_text
 
-    def format_note_to_plain_text(self, note_id: int, owner_id: int):
+    def format_note_to_plain_text(self, note):
         """Generate a markdown syntax for a note and convert it to plain text syntax"""
-        note = self.note_repo.get_by_id(note_id=note_id, owner_id=owner_id)
-        if not note or note.is_deleted:
-            raise ServiceCustomException("Note not found")
-        formatted_note = f"#{note.title}\n{note.content}"
+        formatted_note = f"#{note.title}\n{note.content}\n"
 
         plain_text = self.convert_to_plain_text(formatted_note)
 

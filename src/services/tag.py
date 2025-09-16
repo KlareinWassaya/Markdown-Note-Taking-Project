@@ -12,19 +12,19 @@ class TagService:
         self.tag_repo = tag_repo
         self.note_service = note_service
 
-    def get_tags(self):
+    def get_tags(self, limit: int, offset: int, owner_id: int):
         """Retrieve all tags from the database"""
-        tags = self.tag_repo.get_tags()
+        tags = self.tag_repo.get_tags(owner_id=owner_id, limit=limit, offset=offset)
         if not tags:
             raise ServiceCustomException("No tags found")
         return tags
 
-    def create_tag(self, data):
+    def create_tag(self, data: dict, owner_id: int):
         """Create record for new tag in the database"""
-        tag = Tag(**data)
+        tag = Tag(**data, owner_id=owner_id)
         return self.tag_repo.create_tag(tag)
 
-    def add_tag_to_note(self, note_tag, owner_id):
+    def add_tag_to_note(self, note_tag: dict, owner_id: int):
         """Assign a tag to a note"""
         note = self.note_service.get_note_by_id(note_tag["note_id"], owner_id)
         if not note or note.is_deleted:
@@ -35,7 +35,7 @@ class TagService:
         else:
             raise ServiceCustomException("Assigning process failed")
 
-    def delete_tag_from_note(self, note_id, tag_id, owner_id):
+    def delete_tag_from_note(self, note_id: int, tag_id: int, owner_id: int):
         """Delete an assigned tag from a note"""
         note = self.note_service.get_note_by_id(note_id, owner_id)
         if not note or note.is_deleted:
@@ -46,10 +46,14 @@ class TagService:
 
         return self.tag_repo.delete_tag_from_note(note_tag)
 
-    def get_note_tags(self, note_id, owner_id):
+    def get_note_tags(self, note_id: int, owner_id: int, offset: int, limit: int):
         """Return all tags assigned to a specific note"""
-        return self.tag_repo.get_note_tags(note_id, owner_id)
+        return self.tag_repo.get_note_tags(
+            note_id, owner_id, offset=offset, limit=limit
+        )
 
-    def get_tag_notes(self, tag_id, owner_id):
+    def get_tag_notes(self, tag_id: int, owner_id: int, offset: int, limit: int):
         """Return all notes assigned with a specific tag"""
-        return self.note_service.get_tag_notes(tag_id, owner_id)
+        return self.note_service.get_tag_notes(
+            tag_id, owner_id, offset=offset, limit=limit
+        )

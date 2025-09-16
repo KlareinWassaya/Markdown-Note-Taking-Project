@@ -18,13 +18,9 @@ class UserService:
         self.user_repo = user_repo
         self.auth_service = auth_service
 
-    def get_users(self, role):
+    def get_users(self, limit: int, offset: int):
         """Retrieve all users from the database, allowed for admins only"""
-        if role != UserRole.ADMIN.value:
-            raise ServiceCustomException(
-                "permission denied. Permission only allowed for admins"
-            )
-        return self.user_repo.get_all_users()
+        return self.user_repo.get_all_users(offset=offset, limit=limit)
 
     def get_user_by_id(self, user_id):
         """Retrieve the information about the current user"""

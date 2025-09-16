@@ -14,8 +14,14 @@ class HistoryRepository:
             .first()
         )
 
-    def get_all_versions(self, note_id: int):
-        return self.db.query(History).filter(History.note_id == note_id).all()
+    def get_all_versions(self, note_id: int, limit: int, offset: int):
+        return (
+            self.db.query(History)
+            .filter(History.note_id == note_id)
+            .limit(limit)
+            .offset(offset)
+            .all()
+        )
 
     def create_version(self, note_data: dict, note_id: int):
         new_version = History(

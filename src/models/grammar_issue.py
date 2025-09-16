@@ -2,7 +2,6 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     JSON,
-    Boolean,
     Column,
     DateTime,
     Float,
@@ -18,7 +17,8 @@ from src.models.base import SCHEMA_NAME, Base
 class GrammarIssue(Base):
     __tablename__ = "grammar_issues"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    hashed_content = Column(String, index=True)
 
     message = Column(String, nullable=False)
     short_message = Column(String, nullable=True)

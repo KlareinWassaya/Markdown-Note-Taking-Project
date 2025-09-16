@@ -16,13 +16,19 @@ router = APIRouter(
 def create_tag(
     tag: TagCreate,
     tag_service: TagService = Depends(get_tag_service),
+    current_user=Depends(get_current_user()),
 ):
-    return tag_service.create_tag(tag.model_dump())
+    return tag_service.create_tag(tag.model_dump(), current_user.id)
 
 
 @router.get("/", response_model=list[TagGet])
-def view_tags(tag_service: TagService = Depends(get_tag_service)):
-    return tag_service.get_tags()
+def view_tags(
+    offset: int = 0,
+    limit: int = 10,
+    tag_service: TagService = Depends(get_tag_service),
+    current_user=Depends(get_current_user()),
+):
+    return tag_service.get_tags(limit=limit, offset=offset, owner_id=current_user.id)
 
 
 @router.post("/{note_id}/{tag_id}")
@@ -30,7 +36,7 @@ def add_tag_to_note(
     note_id: int,
     tag_id: int,
     tag_service: TagService = Depends(get_tag_service),
-    current_user=Depends(get_current_user),
+    current_user=Depends(get_current_user()),
 ):
     note_tag = {"note_id": note_id, "tag_id": tag_id}
     return tag_service.add_tag_to_note(note_tag, current_user.id)
@@ -41,7 +47,7 @@ def delete_tag_from_note(
     note_id: int,
     tag_id: int,
     tag_service: TagService = Depends(get_tag_service),
-    current_user=Depends(get_current_user),
+    current_user=Depends(get_current_user()),
 ):
     removed = tag_service.delete_tag_from_note(note_id, tag_id, current_user.id)
     return {"success": removed}
@@ -50,16 +56,24 @@ def delete_tag_from_note(
 @router.get("/{tag_id}/notes", response_model=list[NoteOut])
 def view_tag_notes(
     tag_id: int,
+    offset: int = 0,
+    limit: int = 10,
     tag_service: TagService = Depends(get_tag_service),
-    current_user=Depends(get_current_user),
+    current_user=Depends(get_current_user()),
 ):
-    return tag_service.get_tag_notes(tag_id, current_user.id)
+    return tag_service.get_tag_notes(
+        tag_id, current_user.id, offset=offset, limit=limit
+    )
 
 
 @router.get("/{note_id}/tags", response_model=list[TagOut])
 def view_note_tags(
     note_id: int,
+    offset: int = 0,
+    limit: int = 10,
     tag_service: TagService = Depends(get_tag_service),
-    current_user=Depends(get_current_user),
+    current_user=Depends(get_current_user()),
 ):
-    return tag_service.get_note_tags(note_id, current_user.id)
+    return tag_service.get_note_tags(
+        note_id, current_user.id, offset=offset, limit=limit
+    )

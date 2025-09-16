@@ -1,7 +1,9 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, constr
+
+MarkdownStr = constr(min_length=1)
 
 
 class NoteCreate(BaseModel):
@@ -9,8 +11,9 @@ class NoteCreate(BaseModel):
     content: str
 
 
-class NoteGet(NoteCreate):
+class NoteGet(BaseModel):
     id: int
+    title: str
     is_deleted: bool
     owner_id: int
     folder_id: Optional[int] = None
@@ -18,6 +21,10 @@ class NoteGet(NoteCreate):
 
     class Config:
         from_attributes = True
+
+
+class NoteRead(NoteGet):
+    content: str
 
 
 class NoteUpdate(BaseModel):

@@ -9,8 +9,14 @@ class TagRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def get_tags(self):
-        return self.db.query(Tag).filter().all()
+    def get_tags(self, limit: int, offset: int, owner_id: int):
+        return (
+            self.db.query(Tag)
+            .filter(Tag.owner_id == owner_id)
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
 
     def get_tag(self, tag_id: int):
         return self.db.query(Tag).filter(Tag.id == tag_id).first()
@@ -39,11 +45,13 @@ class TagRepository:
         self.db.commit()
         return True
 
-    def get_note_tags(self, note_id: int, owner_id: int):
+    def get_note_tags(self, note_id: int, owner_id: int, limit: int, offset: int):
         return (
             self.db.query(Tag)
             .join(NoteTag, Tag.id == NoteTag.tag_id)
             .join(Note, Note.id == NoteTag.note_id)
+            .limit(limit)
+            .offset(offset)
             .filter(
                 Note.id == note_id, Note.owner_id == owner_id, Note.is_deleted == False
             )

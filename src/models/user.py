@@ -21,3 +21,4 @@ class User(Base):
 
     notes = relationship("Note", back_populates="owner")
     folders = relationship("Folder", back_populates="user")
+    tags = relationship("Tag", back_populates="user")

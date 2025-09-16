@@ -14,7 +14,10 @@ router = APIRouter(
 @router.get("/", response_class=PlainTextResponse)
 def summarize_note(
     note_id: int,
-    current_user=Depends(get_current_user),
+    current_user=Depends(get_current_user()),
     summary_service: SummarizeService = Depends(get_summary_service),
 ):
-    return summary_service.summarize_note_by_id(note_id, current_user.id)
+    try:
+        return summary_service.summarize_note_by_id(note_id, current_user.id)
+    except Exception:
+        return {"message": "Summarization Failed"}
